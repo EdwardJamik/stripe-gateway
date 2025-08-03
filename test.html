@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Stripe Payment Integration</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			max-width: 600px;
+			margin: 0 auto;
+			padding: 20px;
+			background-color: #f5f5f5;
+		}
+		.container {
+			background: white;
+			padding: 30px;
+			border-radius: 10px;
+			box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+		}
+		.form-group {
+			margin: 15px 0;
+		}
+		label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: bold;
+		}
+		input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 5px;
+			box-sizing: border-box;
+		}
+		.btn {
+			background: #635bff;
+			color: white;
+			padding: 15px 30px;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 16px;
+			width: 100%;
+			margin-top: 20px;
+		}
+		.btn:hover {
+			background: #5a52e8;
+		}
+		.error {
+			color: #e74c3c;
+			background: #ffe6e6;
+			padding: 10px;
+			border-radius: 5px;
+			margin: 10px 0;
+			display: none;
+		}
+		.code-block {
+			background: #f4f4f4;
+			padding: 15px;
+			border-radius: 5px;
+			overflow-x: auto;
+			font-family: monospace;
+			font-size: 14px;
+			margin-top: 20px;
+		}
+	</style>
+</head>
+<body>
+<div class="container">
+	<h1>💳 Stripe Payment Integration</h1>
+	<p>Simple example of Stripe API integration</p>
+	
+	<div id="errorMessage" class="error"></div>
+	
+	<div class="form-group">
+		<label for="discount">Discount Code (optional):</label>
+		<input type="text" id="discount" placeholder="Enter promo code">
+	</div>
+	
+	<button class="btn" onclick="handlePayment()">Pay Now</button>
+	
+	<h3>📝 Integration Code:</h3>
+	<p>Copy and paste this code into your HTML:</p>
+</div>
+
+<script>
+	async function handlePayment() {
+		const API_URL = 'http://localhost:5000'; // Change to your server URL
+		
+		try {
+			const discount = document.getElementById('discount').value;
+			
+			const response = await fetch(`${API_URL}/api/getPaymentLink`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({
+					discount: discount || undefined,
+					product_data: [{
+						name: 'Premium Course',
+						description: 'Complete web development course',
+						unit_amount: 99.99,
+						quantity: 1
+					}]
+				})
+			});
+			
+			const data = await response.json();
+			
+			if (data.url) {
+				window.location.href = data.url;
+			} else {
+				document.getElementById('errorMessage').textContent = 'Error: ' + (data.error || 'Payment creation failed');
+				document.getElementById('errorMessage').style.display = 'block';
+			}
+			
+		} catch (error) {
+			document.getElementById('errorMessage').textContent = 'Payment error: ' + error.message;
+			document.getElementById('errorMessage').style.display = 'block';
+		}
+	}
+	
+	// Multiple products example
+	async function handleMultipleProducts() {
+		const API_URL = 'http://localhost:5000';
+		
+		const response = await fetch(`${API_URL}/api/getPaymentLink`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				success_url: window.location.origin + '/success',
+				cancel_url: window.location.origin + '/cancel',
+				product_data: [
+					{
+						name: 'Course Bundle',
+						currency: 'usd',
+						unit_amount: 199.99,
+						quantity: 1
+					},
+					{
+						name: 'Extra Resources',
+						currency: 'usd',
+						unit_amount: 49.99,
+						quantity: 1
+					}
+				]
+			})
+		});
+		
+		const data = await response.json();
+		if (data.url) window.location.href = data.url;
+	}
+</script>
+</body>
+</html>
